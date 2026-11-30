@@ -1,0 +1,9 @@
+streamlit>=1.40,<2
+transformers==4.48.3
+torch>=2.6,<3
+huggingface_hub>=0.26,<1
+sentencepiece
+protobuf
+joblib
+scikit-learn
+numpy
