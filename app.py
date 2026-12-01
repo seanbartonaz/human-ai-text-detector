@@ -28,14 +28,48 @@ def metadata(repo, revision):
 
 @st.cache_resource(max_entries=1)
 def load_model(repo, revision, name):
-    # Keep only one transformer cached to reduce cloud RAM usage.
-    folder = Path(snapshot_download(repo, revision=revision, token=setting("HF_TOKEN"), allow_patterns=[f"{name}/best/*", f"{name}/calibrator.joblib"])) / name
-    tokenizer = AutoTokenizer.from_pretrained(folder/"best", local_files_only=True)
-    model = AutoModelForSequenceClassification.from_pretrained(folder/"best", local_files_only=True).eval()
-    cal = folder/"calibrator.joblib"
-    return tokenizer, model, joblib.load(cal) if cal.exists() else None
 
+    # Download the selected model files from Hugging Face
+    folder = Path(snapshot_download(
+        repo,
+        revision=revision,
+        token=setting("HF_TOKEN"),
+        allow_patterns=[f"{name}/**"],
+        ignore_patterns=[
+            "*/checkpoints/*",
+            "*/training_args.bin"
+        ]
+    )) / name
+
+    # Support models with or without a best subfolder
+    if (folder / "best" / "config.json").exists():
+        model_folder = folder / "best"
+    elif (folder / "config.json").exists():
+        model_folder = folder
+    else:
+        raise FileNotFoundError(
+            f"Cannot find model files for {name}. "
+            "Check the Hugging Face folder structure."
+        )
+
+    # Load the tokenizer
+    tokenizer = AutoTokenizer.from_pretrained(
+        model_folder,
+        local_files_only=True
+    )
+
+    # Load the trained model
+    model = AutoModelForSequenceClassification.from_pretrained(
+        model_folder,
+        local_files_only=True
+    ).eval()
+
+    # Load the probability calibrator if available
+    cal = folder / "calibrator.joblib"
+
+    return tokenizer, model, joblib.load(cal) if cal.exists() else None
 @torch.inference_mode()
+
 def predict(repo, revision, name, text, manifest):
     tokenizer, model, cal = load_model(repo, revision, name)
     limit = int(manifest.get("max_length", 256))
