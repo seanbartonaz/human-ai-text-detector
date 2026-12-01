@@ -15,9 +15,9 @@
         "answer": "I want to learn how to surf because it looks cool, and it is good for your mind and body. It would also make it more likely that I will spend more time at the beach. ",
         "predictions": {
           "DistilBERT": 0.009,
-          "RoBERTa": 0,
+          "RoBERTa": 1,
           "DeBERTa": 1,
-          "Transformer Ensemble": 0.333
+          "Transformer Ensemble": 0.667
         }
       }
     ],
