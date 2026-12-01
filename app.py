@@ -28,48 +28,14 @@ def metadata(repo, revision):
 
 @st.cache_resource(max_entries=1)
 def load_model(repo, revision, name):
-
-    # Download the selected model files from Hugging Face
-    folder = Path(snapshot_download(
-        repo,
-        revision=revision,
-        token=setting("HF_TOKEN"),
-        allow_patterns=[f"{name}/**"],
-        ignore_patterns=[
-            "*/checkpoints/*",
-            "*/training_args.bin"
-        ]
-    )) / name
-
-    # Support models with or without a best subfolder
-    if (folder / "best" / "config.json").exists():
-        model_folder = folder / "best"
-    elif (folder / "config.json").exists():
-        model_folder = folder
-    else:
-        raise FileNotFoundError(
-            f"Cannot find model files for {name}. "
-            "Check the Hugging Face folder structure."
-        )
-
-    # Load the tokenizer
-    tokenizer = AutoTokenizer.from_pretrained(
-        model_folder,
-        local_files_only=True
-    )
-
-    # Load the trained model
-    model = AutoModelForSequenceClassification.from_pretrained(
-        model_folder,
-        local_files_only=True
-    ).eval()
-
-    # Load the probability calibrator if available
-    cal = folder / "calibrator.joblib"
-
+    # Keep only one transformer cached to reduce cloud RAM usage.
+    folder = Path(snapshot_download(repo, revision=revision, token=setting("HF_TOKEN"), allow_patterns=[f"{name}/best/*", f"{name}/calibrator.joblib"])) / name
+    tokenizer = AutoTokenizer.from_pretrained(folder/"best", local_files_only=True)
+    model = AutoModelForSequenceClassification.from_pretrained(folder/"best", local_files_only=True).eval()
+    cal = folder/"calibrator.joblib"
     return tokenizer, model, joblib.load(cal) if cal.exists() else None
-@torch.inference_mode()
 
+@torch.inference_mode()
 def predict(repo, revision, name, text, manifest):
     tokenizer, model, cal = load_model(repo, revision, name)
     limit = int(manifest.get("max_length", 256))
@@ -88,6 +54,46 @@ def decision(p, name, calibrated, manifest):
 
 st.title("Human or AI?")
 st.caption("Compare three fine-tuned text classifiers. Scores are estimates, not proof of authorship.")
+mode = st.radio("Activity", ["Random question", "Free text", "Quick Demo"], horizontal=True)
+
+# Quick Demo uses local, precomputed predictions without contacting Hugging Face.
+if mode == "Quick Demo":
+    st.caption("Quick Demo: previously saved model predictions, not live inference.")
+    try:
+        demos = json.loads(Path(__file__).with_name("demo_results.json").read_text(encoding="utf-8"))
+        demo = demos[0]
+        st.subheader(demo["question"])
+        examples = {f"Human-written answer {i+1}": item for i, item in enumerate(demo["human_written"])}
+        examples["AI-generated answer"] = demo["ai_generated"]
+        selected = st.selectbox("Example answer", list(examples))
+        example = examples[selected]
+        st.text_area("Answer", value=example["answer"], disabled=True, height=180, key=f"demo_{selected}")
+        choice = st.selectbox("Model", MODELS + ["Compare all three"], key="demo_model")
+        if st.button("Analyze text", type="primary", key="demo_analyze"):
+            if not example["answer"].strip():
+                st.warning("Fill in this answer in demo_results.json first.")
+            else:
+                names = MODELS + ["Transformer Ensemble"] if choice == "Compare all three" else [choice]
+                for name in names:
+                    st.subheader(name)
+                    p = example["predictions"].get(name)
+                    if p is None:
+                        st.warning("No saved prediction for this model yet.")
+                        continue
+                    if not isinstance(p, (int, float)) or not 0 <= p <= 1:
+                        st.error("Saved AI score must be a number between 0 and 1.")
+                        continue
+                    st.write("**Prediction:**", decision(p, name, False, {}))
+                    a, b = st.columns(2)
+                    a.metric("Human score", f"{1-p:.1%}")
+                    b.metric("AI score", f"{p:.1%}")
+                    st.progress(float(p), text="AI score")
+                    st.caption("Cached score; demo uses default 20% / 80% decision thresholds.")
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
+        st.error(f"Cannot read demo_results.json: {e}")
+    st.warning("Do not use this detector alone for academic, employment or disciplinary decisions.")
+    st.stop()
+
 repo = setting("HF_REPO")
 revision = setting("HF_REVISION") or "main"
 if not repo:
@@ -101,7 +107,6 @@ except Exception as e:
 if not questions:
     questions = ["What is a skill you would like to learn and why?", "How can cities improve public transportation?", "What makes a good teammate?", "Why is sleep important?"]
     st.caption("Using demonstration questions; held-out question bank unavailable.")
-mode = st.radio("Activity", ["Random question", "Free text"], horizontal=True)
 if "question" not in st.session_state:
     st.session_state.question = random.choice(questions)
 if mode == "Random question":
