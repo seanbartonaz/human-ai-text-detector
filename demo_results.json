@@ -9,7 +9,7 @@
           "RoBERTa": 0.981,
           "DeBERTa": 0.003,
           "Equal-Weight Ensemble": 0.331,
-          "Weighted Ensemble": 0.447,
+          "Weighted Ensemble": 0.447
         }
       },
       {
@@ -19,7 +19,7 @@
           "RoBERTa": 0.989,
           "DeBERTa": 0.986,
           "Equal-Weight Ensemble": 0.987,
-          "Weighted Ensemble": 0.661,
+          "Weighted Ensemble": 0.661
         }
       }
     ],
@@ -30,7 +30,7 @@
         "RoBERTa": 0.991,
         "DeBERTa": 0.994,
         "Equal-Weight Ensemble": 0.989,
-        "Weighted Ensemble": 0.993,
+        "Weighted Ensemble": 0.993
       }
     }
   }
