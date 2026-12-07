@@ -5,29 +5,32 @@
       {
         "answer": "A skill I would like to learn is becoming more proficient in a second language. I have taken Spanish classes for 8 years and received a minor in Spanish from a university; however, I still am not completely comfortable speaking it with a native speaker.",
         "predictions": {
-          "DistilBERT": 0,
-          "RoBERTa": 1,
-          "DeBERTa": 0.188,
-          "Transformer Ensemble": 0.396
+          "DistilBERT": 0.001,
+          "RoBERTa": 0.981,
+          "DeBERTa": 0.003,
+          "Equal-Weight Ensemble": 0.331,
+          "Weighted Ensemble": 0.447,
         }
       },
       {
         "answer": "I want to learn how to surf because it looks cool, and it is good for your mind and body. It would also make it more likely that I will spend more time at the beach. ",
         "predictions": {
-          "DistilBERT": 0.009,
-          "RoBERTa": 1,
-          "DeBERTa": 1,
-          "Transformer Ensemble": 0.667
+          "DistilBERT": 0.008,
+          "RoBERTa": 0.989,
+          "DeBERTa": 0.986,
+          "Equal-Weight Ensemble": 0.987,
+          "Weighted Ensemble": 0.661,
         }
       }
     ],
     "ai_generated": {
       "answer": "A skill I would like to learn is how to become more proficient in Python. I have some experience using Python for data analysis and machine learning, but I would like to get to a point where I can write and troubleshoot code on my own without having to rely as much on outside resources. I think this would be a valuable skill to have in my career and would allow me to work on more complex projects in the future.",
       "predictions": {
-        "DistilBERT": 1,
-        "RoBERTa": 1,
-        "DeBERTa": 1,
-        "Transformer Ensemble": 1
+        "DistilBERT": 0.981,
+        "RoBERTa": 0.991,
+        "DeBERTa": 0.994,
+        "Equal-Weight Ensemble": 0.989,
+        "Weighted Ensemble": 0.993,
       }
     }
   }
