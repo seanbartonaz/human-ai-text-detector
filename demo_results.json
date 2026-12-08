@@ -1,4 +1,4 @@
-[
+985[
   {
     "question": "What is a skill you would like to learn and why?",
     "human_written": [
@@ -16,10 +16,10 @@
         "answer": "I want to learn how to surf because it looks cool, and it is good for your mind and body. It would also make it more likely that I will spend more time at the beach. ",
         "predictions": {
           "DistilBERT": 0.008,
-          "RoBERTa": 0.989,
+          "RoBERTa": 0.984,
           "DeBERTa": 0.986,
-          "Equal-Weight Ensemble": 0.987,
-          "Weighted Ensemble": 0.661
+          "Equal-Weight Ensemble": 0.659,
+          "Weighted Ensemble": 0.985
         }
       }
     ],
